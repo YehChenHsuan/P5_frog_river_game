@@ -1,9 +1,10 @@
 /**
  * ALICE ESL Phonics P5 - 萌蛙過河單字大冒險題庫核心資料 (data.js)
  * 課本學習範圍：Page 04 - 09
- * 主題：Digraph Sounds & Days of the Week
+ * 主題：Digraph Sounds & Food / Days
  */
 
+window.BOOK_ID = "P5";
 const P5_VOCABULARY = [
   {
     "id": "Friday",
@@ -810,10 +811,6 @@ const P5_VOCABULARY = [
 // 字母分類群組（用於 Beginning Sounds 首音過河模式）
 const PHONICS_GROUPS = {
   "th": [
-    "thumb",
-    "think",
-    "teeth",
-    "math",
     "mouth",
     "father",
     "mother",
@@ -821,11 +818,7 @@ const PHONICS_GROUPS = {
     "smooth"
   ],
   "st": [
-    "store",
-    "be still",
     "stew",
-    "stop",
-    "stick",
     "star",
     "stamp"
   ],
@@ -839,75 +832,68 @@ const PHONICS_GROUPS = {
   ],
   "ng": [
     "hanging",
-    "licking",
     "sing",
     "feeding",
-    "morning",
-    "swing"
+    "morning"
   ]
 };
 
 // 課文動作問答情境題庫
 const ANIMAL_ACTION_QUESTIONS = [
   {
-    "subject": "Father",
-    "action": "cook",
-    "sentence": "Father can cook hot stew in the kitchen.",
-    "question": "What can father cook?",
+    "sentence": "Look at the big brown bear in the forest.",
+    "question": "What animal is in the forest?",
+    "ttsPrompt": "Look at the big brown bear in the forest. What animal is in the forest?",
+    "options": [
+      "bear",
+      "bird",
+      "cow"
+    ],
+    "correct": "bear"
+  },
+  {
+    "sentence": "Granny cooks hot delicious stew at the restaurant.",
+    "question": "What does Granny cook?",
+    "ttsPrompt": "Granny cooks hot delicious stew at the restaurant. What does Granny cook?",
     "options": [
       "stew",
-      "socks",
-      "star"
+      "cake",
+      "egg"
     ],
     "correct": "stew"
   },
   {
-    "subject": "Mother",
-    "action": "feed",
-    "sentence": "Mother is feeding the sweet ducks.",
-    "question": "What is mother doing?",
+    "sentence": "The hungry boy wants a slice of warm bread.",
+    "question": "What does the boy want to eat?",
+    "ttsPrompt": "The hungry boy wants a slice of warm bread. What does the boy want?",
     "options": [
-      "feeding",
-      "singing",
-      "jumping"
+      "bread",
+      "dish",
+      "socks"
     ],
-    "correct": "feeding"
+    "correct": "bread"
   },
   {
-    "subject": "Girl",
-    "action": "sing",
-    "sentence": "She can sing a lovely song in the morning.",
-    "question": "What can she do?",
+    "sentence": "Mother is feeding the lovely yellow chicks.",
+    "question": "Who is mother feeding?",
+    "ttsPrompt": "Mother is feeding the lovely yellow chicks. Who is mother feeding?",
+    "options": [
+      "chicks",
+      "ducks",
+      "books"
+    ],
+    "correct": "chicks"
+  },
+  {
+    "sentence": "Children sing a beautiful song on Monday.",
+    "question": "What can the children do?",
+    "ttsPrompt": "Children sing a beautiful song on Monday. What can the children do?",
     "options": [
       "sing",
-      "stop",
-      "stamp"
+      "hop",
+      "kick"
     ],
     "correct": "sing"
-  },
-  {
-    "subject": "Boy",
-    "action": "look",
-    "sentence": "Look at the bright star in the sky!",
-    "question": "What is in the sky?",
-    "options": [
-      "star",
-      "dish",
-      "bed"
-    ],
-    "correct": "star"
-  },
-  {
-    "subject": "Child",
-    "action": "jump",
-    "sentence": "He can jump and swing on Friday.",
-    "question": "What can he do on Friday?",
-    "options": [
-      "swing",
-      "chew",
-      "cook"
-    ],
-    "correct": "swing"
   }
 ];
 
@@ -1002,35 +988,17 @@ class QuestionGenerator {
 
   static generateEndlessQuestion(stepIndex = 1) {
     const modes = ["LISTEN_HOP", "BEGINNING_SOUNDS", "ANIMAL_ACTIONS"];
-    const mode = modes[stepIndex % modes.length];
-
-    if (mode === "BEGINNING_SOUNDS") {
-      return this.generatePhonicsQuestion();
-    } else if (mode === "ANIMAL_ACTIONS") {
-      return this.generateActionQuestion();
-    } else {
-      return this.generateListenQuestion();
-    }
+    const mode = modes[(stepIndex - 1) % modes.length];
+    if (mode === "LISTEN_HOP") return this.generateListenQuestion();
+    if (mode === "BEGINNING_SOUNDS") return this.generatePhonicsQuestion();
+    return this.generateActionQuestion();
   }
 }
 
-// 相容全域變數
 if (typeof window !== "undefined") {
   window.P1_VOCABULARY = P5_VOCABULARY;
   window.P5_VOCABULARY = P5_VOCABULARY;
   window.PHONICS_GROUPS = PHONICS_GROUPS;
   window.ANIMAL_ACTION_QUESTIONS = ANIMAL_ACTION_QUESTIONS;
-  window.VOCAB_MAP = VOCAB_MAP;
   window.QuestionGenerator = QuestionGenerator;
-}
-
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = {
-    P1_VOCABULARY: P5_VOCABULARY,
-    P5_VOCABULARY,
-    PHONICS_GROUPS,
-    ANIMAL_ACTION_QUESTIONS,
-    VOCAB_MAP,
-    QuestionGenerator
-  };
 }

@@ -47,9 +47,19 @@ class SoundController {
   }
 
   /**
+   * 是否還有語音在播（含中英之間的短暫停頓）
+   */
+  isVoiceBusy() {
+    const on = (a) => !!a && !a.paused && !a.ended;
+    return !!this.zhDelayTimer || on(this.voiceAudio) || on(this.voiceZhAudio);
+  }
+
+  /**
    * 停止當前任何進行中的發音語音
    */
   stopVoice() {
+    clearTimeout(this.zhDelayTimer);
+    this.zhDelayTimer = null;
     if (this.voiceAudio) {
       this.voiceAudio.pause();
       this.voiceAudio.currentTime = 0;
@@ -85,7 +95,8 @@ class SoundController {
     this.voiceAudio.onended = () => {
       if (this.isBilingual && !this.isMuted) {
         // 短暫延遲後播放中文發音
-        setTimeout(() => {
+        this.zhDelayTimer = setTimeout(() => {
+          this.zhDelayTimer = null;
           if (this.isMuted) {
             if (onEnded) onEnded();
             return;

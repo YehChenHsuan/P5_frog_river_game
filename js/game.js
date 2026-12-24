@@ -161,6 +161,7 @@ class FrogRiverGame {
    * 開始新的一輪過河挑戰
    */
   startRound() {
+    clearTimeout(this.advanceTimer); // 重新開始時，取消上一輪還沒執行的換題
     this.isVictoryDancing = false; // 恢復正常過河狀態，退出終點跳舞視角
     this.currentStep = 0;
     this.score = 0;
@@ -377,15 +378,12 @@ class FrogRiverGame {
 
       // 檢查是否完成全輪
       if (this.currentStep >= this.totalStepsPerRound) {
-        setTimeout(() => {
+        this.advanceTimer = setTimeout(() => {
           this.celebrateRoundClear();
         }, 1100);
       } else {
-        // 平滑邁入下一道河道
-        setTimeout(() => {
-          this.isJumping = false;
-          this.activateStep(this.currentStep + 1);
-        }, 1100);
+        // 單字語音（含中文）播完後，平滑邁入下一道河道
+        this.advanceAfterVoice(1100);
       }
 
     } else {
@@ -422,6 +420,25 @@ class FrogRiverGame {
         });
       }, 550);
     }
+  }
+
+  /**
+   * 答對後前進：至少等 minMs，並等語音播完，最多等 8 秒
+   */
+  advanceAfterVoice(minMs) {
+    const start = performance.now();
+    let idle = 0;
+    const check = () => {
+      const waited = performance.now() - start;
+      idle = window.soundCtrl.isVoiceBusy() ? 0 : idle + 1;
+      if (waited < 8000 && (waited < minMs || idle < 2)) {
+        this.advanceTimer = setTimeout(check, 100);
+        return;
+      }
+      this.isJumping = false;
+      this.activateStep(this.currentStep + 1);
+    };
+    this.advanceTimer = setTimeout(check, minMs - 100);
   }
 
   /**
@@ -1066,7 +1083,7 @@ class FrogRiverGame {
         if (btnEye) btnEye.classList.remove("hidden-mode");
       }
     } else if (this.currentMode === "BEGINNING_SOUNDS") {
-      titleElem.innerText = `Find Letter: ${qData.targetLetter} ${qData.target ? qData.target.phonics : ''}`;
+      titleElem.innerText = `Find Letter: ${qData.targetLetter} ${(qData.target && qData.target.phonics) || ''}`.trim();
       if (!this.showPromptAnswer) {
         subElem.innerText = `❓ 哪一個單字是以 "${qData.targetLetter}" 開頭呢？`;
         if (eyeIcon) eyeIcon.innerText = "👁️";
@@ -1101,8 +1118,10 @@ class FrogRiverGame {
     toast.className = `feedback-toast show ${type}`;
     gsap.fromTo(toast, { scale: 0.7, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.25, ease: "back.out(2)" });
 
-    setTimeout(() => {
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
       toast.classList.remove("show");
+      gsap.set(toast, { clearProps: "opacity,transform" }); // 清掉動畫留下的行內樣式，提示才會真的消失
     }, 1500);
   }
 
